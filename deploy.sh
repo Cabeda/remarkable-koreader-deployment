@@ -91,6 +91,7 @@ cat <<EOF
 ║    3. xovi-tripletap (power button trigger)
 ║    4. KOReader (e-book reader)
 ║    5. readeck.koplugin (Readeck sync)
+║    6. gdrive.koplugin (Google Drive sync)
 ║
 ║  Backup of /home/root/ will be saved locally first.
 ╚══════════════════════════════════════════════════════════════╝
@@ -151,6 +152,13 @@ READECK_FILE="$(basename "$READECK_URL")"
 info "  readeck.koplugin: ${READECK_FILE}"
 curl -sL "$READECK_URL" -o "${TMP_DIR}/${READECK_FILE}"
 
+# 5. gdrive.koplugin (zip, Google Drive sync; no releases, use main branch)
+GDRIVE_URL=$(curl -sL "https://api.github.com/repos/moohaad/gdrive.koplugin/releases/latest" \
+    | grep "browser_download_url.*\.zip" | head -n 1 | cut -d'"' -f4)
+[[ -n "$GDRIVE_URL" ]] || GDRIVE_URL="https://github.com/moohaad/gdrive.koplugin/archive/refs/heads/main.zip"
+GDRIVE_FILE="$(basename "$GDRIVE_URL")"
+info "  gdrive.koplugin: ${GDRIVE_FILE}"
+curl -sL "$GDRIVE_URL" -o "${TMP_DIR}/${GDRIVE_FILE}"
 # --- Install xovi ---
 if ssh_cmd "test -d /home/root/xovi" 2>/dev/null; then
     info "xovi already installed — updating"
@@ -231,6 +239,31 @@ SRC=$(find . -type d -name "readeck.koplugin" | sed -n 1p)
 rm -rf /home/root/xovi/exthome/appload/koreader/plugins/readeck.koplugin
 cp -r "$SRC" /home/root/xovi/exthome/appload/koreader/plugins/
 cd /tmp && rm -rf readeck_work "/tmp/$1"
+EOS
+
+# --- Install gdrive.koplugin ---
+if ssh_cmd "test -d /home/root/xovi/exthome/appload/koreader/plugins/gdrive.koplugin" 2>/dev/null; then
+    info "gdrive.koplugin already installed — updating"
+fi
+info "Installing gdrive.koplugin..."
+scp_to "${TMP_DIR}/${GDRIVE_FILE}" "/tmp/${GDRIVE_FILE}"
+ssh_cmd bash -s -- "$GDRIVE_FILE" <<'EOS'
+set -e
+cd /tmp
+rm -rf gdrive_work && mkdir gdrive_work && cd gdrive_work
+unzip -qo "/tmp/$1"
+TOP=$(find . -mindepth 1 -maxdepth 1 -type d | sed -n 1p)
+[ -n "$TOP" ] || { echo "ERROR: no top-level dir in gdrive archive" >&2; exit 1; }
+mkdir -p /home/root/xovi/exthome/appload/koreader/plugins
+if [ -d "$TOP/gdrive.koplugin" ]; then
+    rm -rf /home/root/xovi/exthome/appload/koreader/plugins/gdrive.koplugin
+    cp -r "$TOP/gdrive.koplugin" /home/root/xovi/exthome/appload/koreader/plugins/
+else
+    rm -rf /home/root/xovi/exthome/appload/koreader/plugins/gdrive.koplugin
+    mkdir -p /home/root/xovi/exthome/appload/koreader/plugins/gdrive.koplugin
+    cp -a "$TOP"/. /home/root/xovi/exthome/appload/koreader/plugins/gdrive.koplugin/
+fi
+cd /tmp && rm -rf gdrive_work "/tmp/$1"
 EOS
 
 # --- Start xovi ---

@@ -5,7 +5,7 @@ description: Install, update, repair or verify KOReader on a reMarkable 2 over U
 
 # reMarkable 2 KOReader deployment
 
-`deploy.sh` installs xovi, rm-appload, xovi-tripletap, KOReader and readeck.koplugin over
+`deploy.sh` installs xovi, rm-appload, xovi-tripletap, KOReader, readeck.koplugin and gdrive.koplugin over
 USB, and is safe to re-run. It merges KOReader over the existing tree, so `settings/`,
 books and the Readeck folder survive. Everything is idempotent — when in doubt, run it
 again rather than hand-fixing the device.
@@ -27,7 +27,7 @@ Never print, commit or echo `REMARKABLE_PASS`. It lives in `.env`, which is giti
 2. `./deploy.sh --yes` — install or repair. Without `--yes` it prompts; agents must pass it.
 3. Wait ~60 s after it finishes. The last step restarts xochitl, and SSH drops for about a
    minute. That is expected, not a failure.
-4. `./status.sh` — expect `xovi: running`, a `koreader:` version, and `readeck:` present.
+4. `./status.sh` — expect `xovi: running`, a `koreader:` version, `readeck:` and `gdrive:` present.
 5. Tell the owner to open the sidebar → **AppLoad** → **KOReader**. The agent cannot
    launch or verify the GUI.
 
