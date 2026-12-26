@@ -11,6 +11,7 @@ Automated deployment script for installing KOReader + readeck.koplugin on a reMa
 | [xovi-tripletap](https://github.com/rmitchellscott/xovi-tripletap) | Start xovi by triple-pressing the power button (no SSH needed) |
 | [KOReader](https://github.com/koreader/koreader) | Feature-rich e-book reader |
 | [readeck.koplugin](https://github.com/iceyear/readeck.koplugin) | Sync articles from a Readeck server |
+| [gdrive.koplugin](https://github.com/moohaad/gdrive.koplugin) | Sync annotations/books with Google Drive |
 
 ## Prerequisites
 
@@ -104,6 +105,44 @@ The device boots into stock reMarkable OS. To get KOReader back:
 - **Triple-press the power button** — xovi-tripletap will start xovi automatically
 - Or SSH in and run: `xovi/start`
 
+## Couple · Day dashboard entry
+
+`./install-couple-day.sh` adds a **Couple · Day** AppLoad entry that opens the
+family dashboard full-screen on the reMarkable 2:
+
+- Installs NetSurf via [Vellum](https://github.com/vellum-dev/vellum-cli)
+  (the browser with a reMarkable 2 build; no WebEngine/Chromium exists for rm2).
+- Launches `http://192.168.1.245:8090/family/` — the LAN equivalent of
+  `https://raspberrypi.tail843ac4.ts.net:8095/family/`. The tablet is on the
+  LAN and has no Tailscale, so the LAN URL is the one that works on-device.
+  Week/Month tabs and José/Joana links stay on the LAN origin.
+- Appends `couple-day.css` to NetSurf's `default.css`: NetSurf supports flexbox
+  but not CSS grid, so the override renders the dashboard's grids as fixed-width
+  high-contrast e-ink columns sized for the 1404×1872 screen.
+- Sets NetSurf's default start page to the same URL, so the plain **NetSurf**
+  entry opens the dashboard too.
+
+After `./deploy.sh` or `vellum upgrade` replaces NetSurf's resources, re-run
+`./install-couple-day.sh` to re-apply the start page and e-ink stylesheet.
+
+### VNSee-QTFB (Chromium / modern web apps)
+
+The same installer adds [VNSee-QTFB](https://github.com/asivery/vnsee), a VNC
+client with AppLoad entries `vnsee`, `vnsee-0` … `vnsee-3`. It lets the tablet
+display a remote desktop and send touch/pen input back, so you can run real
+Chromium on the Mac with the original dashboard (or any modern web app) without
+the NetSurf stylesheet:
+
+1. On the Mac, enable **System Settings → General → Sharing → Screen Sharing**
+   (or `sudo launchctl enable system/com.apple.screensharing`).
+2. Launch Chromium pointed at the dashboard:
+   `open -a "Google Chrome" --args --app=http://192.168.1.245:8090/family/ --window-size=1404,1872`
+3. On the tablet: sidebar → **AppLoad** → **VNSee**, then connect to the Mac's
+   LAN IP (`192.168.1.225`) and authenticate with the Mac user's password.
+
+Requires the Mac to be awake with Screen Sharing enabled; VNSee auto-scales to
+the VNC server's resolution, so a 1404×1872 window/panel gives the sharpest fit.
+
 ## Post-install: Configuring Readeck
 
 The readeck.koplugin requires a running [Readeck](https://readeck.org) server.
@@ -130,6 +169,35 @@ See the [readeck.koplugin README](https://github.com/iceyear/readeck.koplugin#re
 - Periodic auto-sync
 - Article completion actions (archive/delete)
 
+## Post-install: Configuring Google Drive
+
+The gdrive.koplugin requires a Google Cloud OAuth2 client and a refresh token. Deploy
+installs the plugin; credentials are yours to create.
+
+### Setup steps (in KOReader on the device)
+
+1. Create a Google Cloud project, enable the **Google Drive API**, create an OAuth client ID
+   (Web application), and obtain a refresh token via the OAuth 2.0 Playground.
+2. Place two files in KOReader's data directory (`/home/root/xovi/exthome/appload/koreader/`):
+   - `gdrive/client_id.json` — the downloaded OAuth credentials JSON
+   - `gdrive/refresh_token.txt` — a plain text file containing only the refresh token
+3. In KOReader: **Tools → Google Drive → Settings → Load Client ID (JSON)** and
+   **Load Refresh Token (TXT)**.
+4. Use **Tools → Google Drive → Sync** to sync the current book's annotations, and
+   **Browse** to download files from Google Drive.
+
+See the [gdrive.koplugin README](https://github.com/moohaad/gdrive.koplugin#readme) for details.
+
+## Proton Drive
+
+There is no native KOReader plugin for Proton Drive. KOReader's built-in cloud storage
+supports WebDAV, so you can point it at a Proton Drive WebDAV gateway (for example an
+`rclone serve webdav` instance or a third-party bridge such as
+[proton-webdav-bridge](https://github.com/StollD/proton-webdav-bridge)) running on your
+computer or a small server. On the device itself, the lighter option is to sync a folder
+with the **Syncthing** plugin and keep Proton Drive on the other end. Full automation on
+the reMarkable is not provided by this repo.
+
 ## Safety notes
 
 - **xovi is tethered by design** — a simple reboot always returns to stock OS
@@ -148,6 +216,7 @@ See the [readeck.koplugin README](https://github.com/iceyear/readeck.koplugin#re
 | Install hangs on "Starting xovi..." | `xovi/start` can hold the channel open. The script runs it detached; check `/tmp/xovi-start.log` |
 | KOReader not in AppLoad | Hashtable built against a different firmware: re-run `./deploy.sh --yes` |
 | Readeck: "download directory is not valid" | The folder does not exist. `mkdir -p /home/root/readeck` and set it in Readeck settings |
+| Google Drive: missing credentials | Place `gdrive/client_id.json` and `gdrive/refresh_token.txt` in KOReader's data dir, then load them in Tools → Google Drive → Settings |
 | Readeck sync does nothing on schedule | Periodic sync needs the network; on USB there is no internet, use Wi-Fi |
 | xovi-tripletap not working | `ls /home/root/xovi-tripletap`; reinstall from its [repo](https://github.com/rmitchellscott/xovi-tripletap) if missing |
 | Want to uninstall everything | Reboot (clears xovi), then `rm -rf ~/xovi ~/xovi-tripletap ~/shims`. Books and settings live in `~/xovi/exthome/appload/koreader/` — delete that too if you mean it |

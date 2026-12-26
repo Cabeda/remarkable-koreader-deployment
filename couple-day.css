@@ -1,0 +1,204 @@
+/*
+ * "The Household Almanac" — e-ink stylesheet for Couple · Day on reMarkable 2.
+ * Appended to NetSurf's default.css; important UA declarations override the
+ * dashboard's author CSS. NetSurf 3.11 lacks CSS grid, custom properties,
+ * clamp(), gap and reliable generated content, so layout uses CSS 2.1 floats.
+ */
+
+/* Paper, ink, and two greys. */
+body { margin:0 !important; padding:0 !important; background:#fff !important;
+  color:#000 !important; font:15px/1.35 "DejaVu Sans",sans-serif !important; }
+a { color:#000 !important; }
+.shell { max-width:none !important; width:auto !important;
+  padding:10px 14px !important; }
+.tagline, footer.site, .skip, .clock { display:none !important; }
+
+/* Masthead: serif nameplate, double rule, mono dateline. */
+header.site { display:block !important; float:none !important; gap:0 !important;
+  border:none !important; border-bottom:3px double #000 !important;
+  padding:0 0 8px !important; overflow:hidden !important; }
+header.site h1 { float:left !important; margin:0 16px 0 0 !important;
+  font:bold 38px/1.05 "DejaVu Serif",serif !important; letter-spacing:-1px !important; }
+.views { display:block !important; float:right !important; margin:10px 0 0 !important;
+  gap:0 !important; }
+.views-label { display:none !important; }
+.views a, .cal-tabs a { display:inline-block !important; margin:0 0 0 4px !important;
+  padding:7px 12px !important; min-height:34px !important;
+  border:1px solid #000 !important; border-radius:0 !important;
+  background:#fff !important; color:#000 !important; text-decoration:none !important;
+  font:700 14px/1.4 "DejaVu Sans Mono",monospace !important; }
+.views a[aria-current="page"], .cal-tabs a[aria-current="page"] {
+  background:#000 !important; color:#fff !important; }
+.checkline { clear:both !important; display:block !important; margin:6px 0 0 !important;
+  color:#555 !important; gap:0 !important;
+  font:11px "DejaVu Sans Mono",monospace !important; }
+.checkline span { display:inline-block !important; margin-right:16px !important; }
+.checkline .ok { color:#000 !important; }
+.checkline .stale { display:inline-block !important; border:1px solid #000 !important;
+  padding:1px 5px !important; color:#000 !important; font-weight:700 !important; }
+
+/* Index strip: Who / View tabs as a ruled index, not a boxed panel. */
+.cal-nav { display:block !important; float:none !important; gap:0 !important;
+  background:#fff !important; border-radius:0 !important;
+  border:none !important; border-top:1px solid #000 !important;
+  border-bottom:1px solid #000 !important; margin:10px 0 0 !important;
+  padding:5px 0 !important; overflow:hidden !important; }
+.cal-tabs { display:inline-block !important; float:left !important;
+  margin:2px 24px 2px 0 !important; gap:0 !important; }
+.cal-tabs .views-label { display:inline-block !important; width:46px !important;
+  margin:0 8px 0 0 !important; color:#555 !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important;
+  text-transform:uppercase !important; letter-spacing:1px !important; }
+.cal-tabs a { margin:0 5px 0 0 !important; padding:7px 12px !important;
+  min-height:34px !important; }
+
+/* Briefing dateline, with explicit spacing (gap is unsupported). */
+.briefing { display:block !important; float:none !important; gap:0 !important;
+  background:#fff !important; border-radius:0 !important;
+  border:none !important; border-bottom:2px solid #000 !important;
+  margin:10px 0 0 !important; padding:7px 0 !important; overflow:hidden !important; }
+.briefing > span { display:inline-block !important; margin:0 18px 0 0 !important;
+  font:13px "DejaVu Sans Mono",monospace !important; color:#000 !important; }
+.briefing .brief-date { margin-right:22px !important;
+  font:bold 22px "DejaVu Serif",serif !important; }
+.briefing .brief-item { color:#555 !important; }
+.briefing .brief-item strong { color:#000 !important; }
+
+/* Ruled sections instead of boxes. */
+.dashboard { display:block !important; margin:12px 0 0 !important; }
+.dash-top, .calendars, .calendars.two, .dash-lower {
+  display:block !important; gap:0 !important; overflow:hidden !important; }
+.dash-card, .svc { display:block !important; float:none !important;
+  border:none !important; border-top:1px solid #000 !important;
+  border-radius:0 !important; background:#fff !important;
+  margin:0 0 12px !important; padding:6px 0 10px !important; }
+.birthdays-card { border-top-width:2px !important; }
+.dash-head { display:block !important; float:none !important; gap:0 !important;
+  border:none !important; border-bottom:1px solid #777 !important;
+  margin:0 0 8px !important; padding:0 0 5px !important; overflow:hidden !important; }
+.dash-head h2 { float:left !important; margin:0 10px 0 0 !important;
+  font:bold 18px/1.1 "DejaVu Serif",serif !important; }
+.dash-sub { float:right !important; margin:4px 0 0 !important;
+  color:#555 !important; text-transform:uppercase !important;
+  letter-spacing:1px !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important; }
+.dash-note, .dash-error { margin:6px 0 0 !important; color:#555 !important;
+  font:12px/1.35 "DejaVu Sans",sans-serif !important; }
+.dash-error { color:#000 !important; font-weight:700 !important; }
+
+/* Two-column editorial band: Birthdays left, For us + Weasley right. */
+.birthdays-card { float:left !important; width:55% !important;
+  margin:0 3% 10px 0 !important; }
+.us-card, .weasley-card { float:right !important; width:42% !important;
+  margin:0 0 10px !important; }
+
+/* Calendar pair and lower triptych. */
+.calendars.two .cal-card, .dash-lower .grocery, .dash-lower .chores,
+.dash-lower .household-card { float:left !important; width:47% !important;
+  margin:0 2% 10px 0 !important; }
+.dash-lower .home { clear:both !important; float:left !important;
+  width:97% !important; margin:0 0 10px !important; }
+
+/* Stamps: birthday, status, household. */
+.birthday-list, .us-list, .ha-actions { display:block !important; gap:0 !important; }
+.birthday-item, .us-pill, .status, .ha-state { display:inline-block !important;
+  float:none !important; margin:0 6px 6px 0 !important; padding:3px 7px !important;
+  border:1px solid #000 !important; border-radius:0 !important;
+  background:#fff !important; color:#000 !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important; }
+.birthday-item.soon { border-width:2px !important; padding:2px 6px !important; }
+.birthday-item.today, .ha-state.is-bad { background:#000 !important; color:#fff !important; }
+.birthday-date { display:inline-block !important; margin-right:7px !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important; }
+.birthday-name { font:bold 15px "DejaVu Serif",serif !important; }
+.us-title, .household-note dt, .views-label {
+  color:#555 !important; text-transform:uppercase !important; letter-spacing:1px !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important; }
+.clock-wrap { display:block !important; gap:0 !important; }
+.clock-legend { display:block !important; margin:0 !important; padding:0 !important; gap:0 !important; }
+.clock-legend li { display:block !important; margin:0 0 4px !important;
+  font:14px "DejaVu Sans Mono",monospace !important; }
+.clock-legend .who { font-weight:700 !important; margin-right:6px !important; }
+
+/* Day / Week event rows and month grid. */
+.day-list, .grocery-list, .mev-list { display:block !important; padding:0 !important; gap:0 !important; }
+.day-ev { display:block !important; overflow:hidden !important; gap:0 !important;
+  border:none !important; border-bottom:1px solid #777 !important;
+  padding:6px 0 !important; }
+.day-time { float:left !important; width:96px !important;
+  color:#555 !important; font:700 13px "DejaVu Sans Mono",monospace !important; }
+.day-ev-title { display:block !important; margin:0 0 0 106px !important;
+  font:bold 16px "DejaVu Sans",sans-serif !important; }
+.day-ev-loc { display:block !important; margin:2px 0 0 106px !important;
+  color:#555 !important; font:12px "DejaVu Sans",sans-serif !important; }
+.month-scroll { overflow:visible !important; }
+.month { display:block !important; overflow:hidden !important; gap:0 !important;
+  border-top:2px solid #000 !important; border-left:1px solid #777 !important; }
+.mhead, .mday { float:left !important; width:13.9% !important; min-height:0 !important;
+  border-right:1px solid #777 !important; border-bottom:1px solid #777 !important;
+  background:#fff !important; border-radius:0 !important; }
+.mhead { height:22px !important; padding:3px 0 !important; text-align:center !important;
+  color:#555 !important; font:700 10px "DejaVu Sans Mono",monospace !important; }
+.mday { height:118px !important; padding:3px 3px 4px !important;
+  overflow:hidden !important; }
+.mday.is-empty { background:#ebebeb !important; }
+.mday.is-today { outline:2px solid #000 !important; }
+.mday.has-birthday { border-top:3px solid #000 !important; }
+.mday-num { display:block !important; gap:0 !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important; margin:0 0 3px !important; }
+.bday-mark, .mday.is-today .mday-num::after { margin-left:6px !important;
+  padding:1px 4px !important; background:#000 !important; color:#fff !important;
+  font:700 9px "DejaVu Sans Mono",monospace !important; }
+.mev, .mev.mev-birthday { display:block !important; margin:0 0 1px !important;
+  padding:0 0 0 3px !important; border-left:2px solid #000 !important;
+  white-space:nowrap !important; overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  background:#fff !important; color:#000 !important;
+  font:11px/1.25 "DejaVu Sans",sans-serif !important; }
+.mev.mev-birthday { border-left:3px solid #000 !important; font-weight:700 !important;
+  background:#eee !important; }
+.mev-time { display:inline !important; margin-right:4px !important; color:#555 !important;
+  font:9px "DejaVu Sans Mono",monospace !important; letter-spacing:-0.3px !important; }
+.mev-title { display:inline !important; }
+.mev-more { color:#555 !important; font:10px "DejaVu Sans Mono",monospace !important; }
+
+/* Grocery rows, home assistant states, buttons. */
+.grocery-row { display:block !important; overflow:hidden !important; gap:0 !important;
+  border-bottom:1px solid #777 !important; padding:5px 0 !important; }
+.grocery-item { display:block !important; gap:0 !important; font-size:14px !important; }
+.grocery-box { display:inline-block !important; float:none !important;
+  width:12px !important; height:12px !important; margin:0 8px 0 0 !important;
+  border:1.5px solid #000 !important; vertical-align:middle !important; }
+.grocery-add, .ha-list, .ha-item, .ha-head { display:block !important; gap:0 !important; }
+.ha-item { border-top:1px solid #777 !important; padding:7px 0 !important; }
+.ha-item:first-child { border-top:none !important; padding-top:0 !important; }
+.ha-head { overflow:hidden !important; }
+.ha-name { float:left !important; margin:0 8px 0 0 !important;
+  font:bold 15px "DejaVu Sans",sans-serif !important; }
+.ha-state { float:right !important; margin:0 !important; }
+.ha-desc { color:#555 !important; font:12px "DejaVu Sans",sans-serif !important; }
+.act, .check-btn { border:1px solid #000 !important; border-radius:0 !important;
+  background:#fff !important; color:#000 !important;
+  padding:7px 14px !important; min-height:34px !important;
+  font:700 14px "DejaVu Sans Mono",monospace !important; }
+
+/* Home / LAN views use the same ruled two-column treatment. */
+.grid { display:block !important; gap:0 !important; overflow:hidden !important; }
+.grid > * { float:left !important; width:47% !important; margin:0 2% 10px 0 !important; }
+.mono { display:inline-block !important; width:32px !important; height:32px !important;
+  line-height:30px !important; text-align:center !important; margin:0 8px 0 0 !important;
+  border:1px solid #000 !important; }
+.svc-top, .svc-meta { display:block !important; overflow:hidden !important; gap:0 !important; }
+.svc h3 { display:inline !important; font:bold 17px "DejaVu Serif",serif !important; }
+.alts { display:block !important; }
+.alts a { display:inline-block !important; margin:0 6px 0 0 !important; }
+
+/* Household: no QR on a camera-less e-ink tablet, keep credentials crisp. */
+.household-qr, .household-caption { display:none !important; }
+.household-note dd { font:13px/1.35 "DejaVu Sans",sans-serif !important; }
+.wifi-details, .wifi-details > div { display:block !important; }
+.wifi-details > div { margin:0 0 3px !important; }
+.wifi-key { color:#555 !important;
+  font:700 11px "DejaVu Sans Mono",monospace !important; }
+.wifi-details code { color:#000 !important;
+  font:700 13px "DejaVu Sans Mono",monospace !important; }
